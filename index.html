@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Morty's Brick Breaker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23141a2e'/%3E%3Crect x='1' y='2' width='6' height='3' fill='%23ff3b3b'/%3E%3Crect x='9' y='2' width='6' height='3' fill='%23ffd60a'/%3E%3Crect x='5' y='6' width='6' height='3' fill='%2334c759'/%3E%3Ccircle cx='8' cy='11.5' r='1.5' fill='%23fff'/%3E%3Crect x='4' y='14' width='8' height='1.5' fill='%233a86ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game" tabindex="0" aria-label="Morty's Brick Breaker">
+    <div id="stage">
+      <canvas id="canvas" width="960" height="720"></canvas>
+
+      <div id="hud-buttons">
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+        </button>
+        <button id="btn-mute" class="icon-btn" type="button" title="Mute (M)" aria-label="Mute">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btn-fullscreen" class="icon-btn" type="button" title="Full screen (F)" aria-label="Full screen">
+          <svg class="icon-fs-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="icon-fs-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div id="focus-hint" hidden>Click to play</div>
+
+      <section class="screen" id="screen-title" hidden>
+        <h1 class="game-title">Morty's Brick Breaker</h1>
+        <p class="subtitle">10 pixel pictures to smash</p>
+        <button type="button" class="btn btn-big" id="btn-start">Press Start</button>
+        <p class="hiscore" id="title-hiscore"></p>
+        <p class="controls kbd-only">Controls: ← → move · Space launch · P / Esc pause · M mute · F full screen</p>
+        <p class="controls touch-only">Drag to move · Tap to launch · <span class="pause-glyph" aria-label="pause button"></span> pause</p>
+      </section>
+
+      <section class="screen dim" id="screen-paused" hidden>
+        <h2>Paused</h2>
+        <button type="button" class="btn" id="btn-resume">Resume</button>
+        <p class="controls kbd-only">Press P or Esc to resume</p>
+        <p class="controls touch-only">Tap Resume to keep playing</p>
+      </section>
+
+      <section class="screen dim" id="screen-lifelost" hidden>
+        <h2>Ouch! You lost a life.</h2>
+        <p class="big-text" id="lives-left"></p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-continue">Continue</button>
+          <button type="button" class="btn btn-secondary" data-action="new-game">New Game</button>
+        </div>
+      </section>
+
+      <section class="screen dim" id="screen-gameover" hidden>
+        <h2 class="gameover-title">Game Over</h2>
+        <p class="big-text" id="gameover-score"></p>
+        <p class="new-high" id="gameover-high" hidden>New High Score!</p>
+        <button type="button" class="btn" data-action="new-game">New Game</button>
+      </section>
+
+      <section class="screen" id="screen-levelcomplete" hidden>
+        <h2 class="pop-title">Level Complete!</h2>
+        <p class="big-text" id="level-bonus"></p>
+        <div class="reveal-later" id="levelcomplete-next" hidden>
+          <p class="caption" id="level-caption"></p>
+          <button type="button" class="btn" id="btn-next">Next Level</button>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-victory" hidden>
+        <h2 class="rainbow-title">You Beat the Game!</h2>
+        <p class="big-text" id="victory-score"></p>
+        <p class="caption" id="victory-lives"></p>
+        <p class="new-high" id="victory-high" hidden>New High Score!</p>
+        <div class="reveal-later btn-row" id="victory-buttons" hidden>
+          <button type="button" class="btn btn-secret" id="btn-reveal">Reveal the Secret</button>
+          <button type="button" class="btn btn-secondary" data-action="new-game">Play Again</button>
+        </div>
+      </section>
+
+      <section class="screen dim" id="screen-secret" hidden>
+        <div class="secret-panel" role="dialog" aria-labelledby="secret-title">
+          <h2 id="secret-title">The prompt that created this game</h2>
+          <pre id="secret-text" tabindex="0"></pre>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btn-copy">Copy to Clipboard</button>
+            <button type="button" class="btn btn-secondary" data-action="new-game">Play Again</button>
+            <span class="copy-status" id="copy-status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
